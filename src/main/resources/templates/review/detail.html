@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${article.metaTitle}">리뷰</title>
+    <meta name="description" th:content="${article.metaDescription}">
+    <meta th:if="${article.noindex}" name="robots" content="noindex,follow">
+    <link rel="canonical" th:href="${canonicalUrl}">
+    <meta property="og:type" content="article">
+    <meta property="og:title" th:content="${article.metaTitle}">
+    <meta property="og:description" th:content="${article.metaDescription}">
+    <meta property="og:url" th:content="${canonicalUrl}">
+    <meta th:if="${product.imageUrl != null and !product.imageUrl.isBlank()}" property="og:image" th:content="${product.imageUrl}">
+    <link rel="stylesheet" href="/css/app.css">
+    <script type="application/ld+json" th:inline="javascript">
+        {
+          "@context": "https://schema.org",
+          "@type": "Review",
+          "headline": [[${article.title}]],
+          "description": [[${article.summary}]],
+          "url": [[${canonicalUrl}]],
+          "itemReviewed": {
+            "@type": "Product",
+            "name": [[${product.name}]],
+            "brand": [[${product.brand}]]
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Review Affiliate"
+          }
+        }
+    </script>
+</head>
+<body>
+<main class="page article-page">
+    <nav class="breadcrumb">
+        <a href="/">홈</a>
+        <span>/</span>
+        <a th:href="@{/categories/{slug}(slug=${category.slug})}" th:text="${category.name}">카테고리</a>
+    </nav>
+
+    <article>
+        <header class="article-header">
+            <p class="eyebrow" th:text="${article.targetKeyword}">키워드</p>
+            <h1 th:text="${article.title}">리뷰 제목</h1>
+            <p class="summary" th:text="${article.summary}">요약</p>
+        </header>
+
+        <section class="product-panel">
+            <img th:if="${product.imageUrl != null and !product.imageUrl.isBlank()}" th:src="${product.imageUrl}" th:alt="${product.name}">
+            <div>
+                <h2 th:text="${product.name}">상품명</h2>
+                <p th:if="${product.brand != null and !product.brand.isBlank()}" th:text="${product.brand}">브랜드</p>
+                <p th:if="${product.price != null}" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + '원'}">가격</p>
+                <a class="buy-button"
+                   th:if="${affiliateLink != null}"
+                   th:href="@{/out/{id}(id=${affiliateLink.id}, articleId=${article.id})}"
+                   rel="nofollow sponsored">쿠팡에서 확인하기</a>
+            </div>
+        </section>
+
+        <section class="content" th:utext="${article.content}">
+            리뷰 본문
+        </section>
+
+        <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </article>
+</main>
+</body>
+</html>

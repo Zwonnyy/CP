@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>리뷰 입력</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/categories">카테고리</a>
+        <a href="/admin/ui/products">상품</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+    <section class="admin-header">
+        <h1 th:text="${article == null ? '리뷰 작성' : '리뷰 수정'}">리뷰 작성</h1>
+        <p th:if="${message}" class="flash" th:text="${message}">저장했습니다.</p>
+    </section>
+    <form class="admin-form" method="post" th:action="${article == null ? '/admin/ui/reviews' : '/admin/ui/reviews/' + article.id}">
+        <div class="form-grid">
+            <label>상품
+                <select name="productId" required>
+                    <option value="">선택</option>
+                    <option th:each="product : ${products}" th:value="${product.id}" th:selected="${request.productId != null and request.productId == product.id}" th:text="${product.name}">상품</option>
+                </select>
+            </label>
+            <label>카테고리
+                <select name="categoryId" required>
+                    <option value="">선택</option>
+                    <option th:each="category : ${categories}" th:value="${category.id}" th:selected="${request.categoryId != null and request.categoryId == category.id}" th:text="${category.name}">카테고리</option>
+                </select>
+            </label>
+        </div>
+        <label>제목<input name="title" required maxlength="250" th:value="${request.title}"></label>
+        <label>슬러그<input name="slug" required maxlength="200" th:value="${request.slug}"></label>
+        <label>요약<textarea name="summary" required maxlength="500" rows="3" th:text="${request.summary}"></textarea></label>
+        <label>본문 HTML<textarea name="content" required rows="14" th:text="${request.content}"></textarea></label>
+        <div class="form-grid">
+            <label>메타 제목<input name="metaTitle" required maxlength="250" th:value="${request.metaTitle}"></label>
+            <label>타깃 키워드<input name="targetKeyword" required maxlength="150" th:value="${request.targetKeyword}"></label>
+        </div>
+        <label>메타 설명<textarea name="metaDescription" required maxlength="300" rows="3" th:text="${request.metaDescription}"></textarea></label>
+        <div class="form-grid">
+            <label>티스토리 URL<input name="tistoryUrl" maxlength="1000" th:value="${request.tistoryUrl}" placeholder="https://zwonny-1.tistory.com/entry/..."></label>
+            <label>티스토리 태그<input name="tistoryTags" maxlength="500" th:value="${request.tistoryTags}" placeholder="태그1, 태그2, 태그3"></label>
+        </div>
+        <input type="hidden" name="noindex" value="false">
+        <label class="check-row"><input type="checkbox" name="noindex" value="true" th:checked="${request.noindex == null or request.noindex}"> 앱 공개 페이지에 noindex 적용</label>
+        <label>상태
+            <select name="status">
+                <option th:each="status : ${statuses}"
+                        th:value="${status}"
+                        th:selected="${request.status == status}"
+                        th:text="${status.name() == 'PUBLISHED' ? '발행' : (status.name() == 'HIDDEN' ? '숨김' : '초안')}">초안</option>
+            </select>
+        </label>
+        <button type="submit">저장</button>
+    </form>
+</main>
+</body>
+</html>

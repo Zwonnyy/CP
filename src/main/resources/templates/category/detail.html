@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${category.name + ' 리뷰'}">카테고리 리뷰</title>
+    <meta name="description" th:content="${category.description}">
+    <link rel="canonical" th:href="${siteUrl + '/categories/' + category.slug}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" th:content="${category.name + ' 리뷰'}">
+    <meta property="og:description" th:content="${category.description}">
+    <meta property="og:url" th:content="${siteUrl + '/categories/' + category.slug}">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page">
+    <nav class="breadcrumb">
+        <a href="/">홈</a>
+        <span>/</span>
+        <span th:text="${category.name}">카테고리</span>
+    </nav>
+
+    <section class="section">
+        <h1 th:text="${category.name}">카테고리</h1>
+        <p th:text="${category.description}">카테고리 설명</p>
+    </section>
+
+    <section class="section">
+        <article class="article-row" th:each="article : ${articles}">
+            <a th:href="@{/reviews/{slug}(slug=${article.slug})}">
+                <h2 th:text="${article.title}">리뷰 제목</h2>
+                <p th:text="${article.summary}">요약</p>
+            </a>
+        </article>
+        <p class="empty-text" th:if="${#lists.isEmpty(articles)}">이 카테고리에 발행된 리뷰가 없습니다.</p>
+    </section>
+</main>
+</body>
+</html>

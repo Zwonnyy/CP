@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>상품 입력</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/categories">카테고리</a>
+        <a href="/admin/ui/products">상품</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+    <section class="admin-header">
+        <h1 th:text="${product == null ? '상품 등록' : '상품 수정'}">상품 등록</h1>
+    </section>
+    <form class="admin-form" method="post" th:action="${product == null ? '/admin/ui/products' : '/admin/ui/products/' + product.id}">
+        <label>카테고리
+            <select name="categoryId" required>
+                <option value="">선택</option>
+                <option th:each="category : ${categories}" th:value="${category.id}" th:selected="${request.categoryId != null and request.categoryId == category.id}" th:text="${category.name}">카테고리</option>
+            </select>
+        </label>
+        <div class="form-grid">
+            <label>상품명<input name="name" required maxlength="200" th:value="${request.name}"></label>
+            <label>브랜드<input name="brand" maxlength="100" th:value="${request.brand}"></label>
+        </div>
+        <div class="form-grid">
+            <label>가격<input name="price" type="number" min="0" step="1" th:value="${request.price}"></label>
+            <label>쿠팡 상품 ID<input name="coupangProductId" maxlength="100" th:value="${request.coupangProductId}"></label>
+        </div>
+        <label>이미지 URL<input name="imageUrl" maxlength="1000" th:value="${request.imageUrl}"></label>
+        <button type="submit">저장</button>
+    </form>
+</main>
+</body>
+</html>

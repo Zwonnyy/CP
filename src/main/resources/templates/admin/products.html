@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>상품 관리</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/categories">카테고리</a>
+        <a href="/admin/ui/products">상품</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+    <section class="admin-header">
+        <h1>상품 관리</h1>
+        <a class="text-button" href="/admin/ui/products/new">상품 등록</a>
+        <p th:if="${message}" class="flash" th:text="${message}">저장했습니다.</p>
+    </section>
+    <table class="admin-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>상품</th>
+            <th>카테고리</th>
+            <th>가격</th>
+            <th>관리</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="product : ${products}">
+            <td th:text="${product.id}">1</td>
+            <td>
+                <strong th:text="${product.name}">상품명</strong>
+                <span th:if="${product.brand != null}" th:text="${product.brand}">브랜드</span>
+            </td>
+            <td th:text="${product.category.name}">카테고리</td>
+            <td th:text="${product.price != null ? #numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + '원' : '-'}">0원</td>
+            <td class="action-cell">
+                <a th:href="@{/admin/ui/products/{id}/edit(id=${product.id})}">수정</a>
+                <a th:href="@{/admin/ui/products/{id}/affiliate-links(id=${product.id})}">제휴 링크</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

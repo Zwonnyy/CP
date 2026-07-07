@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>관리자 대시보드</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/categories">카테고리</a>
+        <a href="/admin/ui/products">상품</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+        <a href="/">공개 사이트</a>
+    </nav>
+
+    <section class="admin-header">
+        <p class="eyebrow">Admin</p>
+        <h1>운영 대시보드</h1>
+    </section>
+
+    <section class="metric-grid">
+        <div class="metric">
+            <span>카테고리</span>
+            <strong th:text="${categoryCount}">0</strong>
+        </div>
+        <div class="metric">
+            <span>상품</span>
+            <strong th:text="${productCount}">0</strong>
+        </div>
+        <div class="metric">
+            <span>리뷰</span>
+            <strong th:text="${reviewCount}">0</strong>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>CTR 요약</h2>
+            <a class="text-button" href="/admin/ui/stats">통계 보기</a>
+        </div>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>리뷰</th>
+                <th>조회수</th>
+                <th>클릭수</th>
+                <th>CTR</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="stat : ${stats}">
+                <td th:text="${stat.title}">리뷰 제목</td>
+                <td th:text="${stat.viewCount}">0</td>
+                <td th:text="${stat.clickCount}">0</td>
+                <td th:text="${#numbers.formatDecimal(stat.ctr, 1, 2) + '%'}">0%</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(stats)}">
+                <td colspan="4">아직 통계가 없습니다.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>최근 리뷰</h2>
+            <div class="action-cell">
+                <a class="text-button" href="/admin/ui/ai/review-draft">AI 초안 생성</a>
+                <a class="text-button" href="/admin/ui/reviews/new">리뷰 작성</a>
+            </div>
+        </div>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>제목</th>
+                <th>상품</th>
+                <th>상태</th>
+                <th>관리</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="review : ${reviews}">
+                <td th:text="${review.id}">1</td>
+                <td th:text="${review.title}">리뷰 제목</td>
+                <td th:text="${review.product.name}">상품</td>
+                <td><span class="status-badge" th:text="${review.status.name() == 'PUBLISHED' ? '발행' : (review.status.name() == 'HIDDEN' ? '숨김' : '초안')}">초안</span></td>
+                <td class="action-cell">
+                    <a th:href="@{/admin/ui/reviews/{id}/edit(id=${review.id})}">수정</a>
+                    <a th:href="@{/admin/ui/reviews/{id}/tistory-export(id=${review.id})}">티스토리 HTML</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reviews)}">
+                <td colspan="5">등록된 리뷰가 없습니다.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

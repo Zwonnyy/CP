@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: review-affiliate
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/review_affiliate}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  thymeleaf:
+    cache: false
+
+app:
+  site-url: ${SITE_URL:http://localhost:8080}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:admin1234}
+  ai:
+    provider: ${AI_PROVIDER:gemini}
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-5.2}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+  gemini:
+    api-key: ${GEMINI_API_KEY:${GOOGLE_API_KEY:}}
+    model: ${GEMINI_MODEL:gemini-2.5-flash-lite}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+  tistory:
+    blog-url: ${TISTORY_BLOG_URL:https://zwonny-1.tistory.com}
+    write-url: ${TISTORY_WRITE_URL:https://zwonny-1.tistory.com/manage/newpost/}

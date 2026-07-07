@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>리뷰 관리</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/categories">카테고리</a>
+        <a href="/admin/ui/products">상품</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+    <section class="admin-header">
+        <h1>리뷰 관리</h1>
+        <div class="action-cell">
+            <a class="text-button" href="/admin/ui/ai/review-draft">AI 초안 생성</a>
+            <a class="text-button" href="/admin/ui/reviews/new">리뷰 작성</a>
+        </div>
+        <p th:if="${message}" class="flash" th:text="${message}">저장했습니다.</p>
+    </section>
+    <table class="admin-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>제목</th>
+            <th>상품</th>
+            <th>상태</th>
+            <th>준비 상태</th>
+            <th>티스토리</th>
+            <th>관리</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="review : ${reviews}">
+            <td th:text="${review.id}">1</td>
+            <td>
+                <strong th:text="${review.title}">리뷰 제목</strong>
+                <span th:text="${review.slug}">slug</span>
+            </td>
+            <td th:text="${review.product.name}">상품</td>
+            <td><span class="status-badge" th:text="${review.status.name() == 'PUBLISHED' ? '발행' : (review.status.name() == 'HIDDEN' ? '숨김' : '초안')}">초안</span></td>
+            <td>
+                <span class="ready-badge" th:classappend="${affiliateReady.get(review.id)} ? ' ok' : ' warning'" th:text="${affiliateReady.get(review.id)} ? '쿠팡 링크 준비' : '쿠팡 링크 없음'">쿠팡 링크 준비</span>
+                <span class="ready-badge" th:classappend="${review.noindex} ? ' ok' : ' warning'" th:text="${review.noindex} ? 'noindex' : '검색 노출됨'">noindex</span>
+                <span class="ready-badge" th:classappend="${review.tistoryTags != null and !review.tistoryTags.isBlank()} ? ' ok' : ' warning'" th:text="${review.tistoryTags != null and !review.tistoryTags.isBlank()} ? '태그 있음' : '태그 없음'">태그 있음</span>
+            </td>
+            <td>
+                <a th:if="${review.tistoryUrl != null and !review.tistoryUrl.isBlank()}" th:href="${review.tistoryUrl}" target="_blank">열기</a>
+                <span th:if="${review.tistoryUrl == null or review.tistoryUrl.isBlank()}">미등록</span>
+            </td>
+            <td class="action-cell">
+                <a th:href="@{/admin/ui/reviews/{id}/edit(id=${review.id})}">수정</a>
+                <a th:href="@{/admin/ui/reviews/{id}/tistory-export(id=${review.id})}">티스토리 HTML</a>
+                <a th:if="${review.status.name() == 'PUBLISHED'}" th:href="@{/reviews/{slug}(slug=${review.slug})}">미리보기</a>
+                <form th:if="${review.status.name() != 'PUBLISHED'}" method="post" th:action="@{/admin/ui/reviews/{id}/publish(id=${review.id})}">
+                    <button type="submit">발행</button>
+                </form>
+                <form th:if="${review.status.name() == 'PUBLISHED'}" method="post" th:action="@{/admin/ui/reviews/{id}/hide(id=${review.id})}">
+                    <button type="submit">숨김</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

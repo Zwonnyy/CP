@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>제휴 링크 관리</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/categories">카테고리</a>
+        <a href="/admin/ui/products">상품</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+    <section class="admin-header">
+        <h1>제휴 링크 관리</h1>
+        <p th:text="${product.name}">상품명</p>
+        <p th:if="${message}" class="flash" th:text="${message}">저장했습니다.</p>
+    </section>
+    <form class="admin-form" method="post" th:action="@{/admin/ui/products/{id}/affiliate-links(id=${product.id})}">
+        <label>제공자
+            <select name="provider" required>
+                <option th:each="provider : ${providers}" th:value="${provider}" th:text="${provider}">COUPANG</option>
+            </select>
+        </label>
+        <label>원본 URL<input name="originalUrl" required maxlength="1500"></label>
+        <label>추적 URL<input name="trackingUrl" required maxlength="1500"></label>
+        <input type="hidden" name="active" value="false">
+        <label class="check-row"><input type="checkbox" name="active" value="true" checked> 활성화</label>
+        <button type="submit">링크 저장</button>
+    </form>
+    <section class="section">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>제공자</th>
+                <th>활성</th>
+                <th>추적 URL</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="link : ${links}">
+                <td th:text="${link.id}">1</td>
+                <td th:text="${link.provider}">COUPANG</td>
+                <td th:text="${link.active ? '예' : '아니오'}">예</td>
+                <td class="url-cell" th:text="${link.trackingUrl}">URL</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI 리뷰 초안 생성</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/categories">카테고리</a>
+        <a href="/admin/ui/products">상품</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+
+    <section class="admin-header">
+        <h1>AI 리뷰 초안 생성</h1>
+        <p class="flash warning" th:if="${aiEnabled == false and aiProvider == 'gemini'}">현재 실행 중인 앱에 GEMINI_API_KEY가 설정되어 있지 않습니다.</p>
+        <p class="flash warning" th:if="${aiEnabled == false and aiProvider == 'openai'}">현재 실행 중인 앱에 OPENAI_API_KEY가 설정되어 있지 않습니다.</p>
+        <p class="flash error" th:if="${error}" th:text="${error}">오류</p>
+    </section>
+
+    <form class="admin-form" method="post" action="/admin/ui/ai/review-draft">
+        <div class="form-grid">
+            <label>상품
+                <select name="productId" required>
+                    <option value="">선택</option>
+                    <option th:each="product : ${products}" th:value="${product.id}" th:selected="${request.productId != null and request.productId == product.id}" th:text="${product.name}">상품</option>
+                </select>
+            </label>
+            <label>카테고리
+                <select name="categoryId" required>
+                    <option value="">선택</option>
+                    <option th:each="category : ${categories}" th:value="${category.id}" th:selected="${request.categoryId != null and request.categoryId == category.id}" th:text="${category.name}">카테고리</option>
+                </select>
+            </label>
+        </div>
+        <label>타깃 키워드
+            <input name="targetKeyword" required maxlength="150" th:value="${request.targetKeyword}" placeholder="무선 이어폰 추천">
+        </label>
+        <label>검색 의도
+            <textarea name="searchIntent" maxlength="300" rows="3" th:text="${request.searchIntent}" placeholder="구매 전 장단점과 가격대를 비교하려는 의도"></textarea>
+        </label>
+        <label>독자
+            <textarea name="audience" maxlength="300" rows="3" th:text="${request.audience}" placeholder="실사용 정보와 가성비를 찾는 구매 예정자"></textarea>
+        </label>
+        <label>문체
+            <input name="tone" maxlength="100" th:value="${request.tone}" placeholder="담백하고 실용적인 톤">
+        </label>
+        <button type="submit" th:disabled="${aiEnabled == false}">초안 생성</button>
+    </form>
+</main>
+</body>
+</html>

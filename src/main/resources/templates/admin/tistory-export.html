@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>티스토리 내보내기</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+    <section class="admin-header">
+        <h1>티스토리 내보내기</h1>
+        <div class="action-cell">
+            <a class="text-button" th:href="@{/admin/ui/reviews/{id}/edit(id=${export.articleId})}">리뷰 수정</a>
+            <a class="text-button" th:href="${export.tistoryWriteUrl}" target="_blank">티스토리 글쓰기 열기</a>
+        </div>
+        <p th:if="${message}" class="flash" th:text="${message}">저장했습니다.</p>
+    </section>
+
+    <section class="checklist">
+        <div class="check-item ok">
+            <strong>제휴 고지</strong>
+            <span th:text="${export.hasDisclosure ? '포함됨' : '누락'}">포함됨</span>
+        </div>
+        <div class="check-item" th:classappend="${export.hasAffiliateLink ? ' ok' : ' warning'}">
+            <strong>쿠팡 링크</strong>
+            <span th:text="${export.hasAffiliateLink ? '추적 링크 준비됨' : '활성 링크 없음'}">준비됨</span>
+        </div>
+        <div class="check-item" th:classappend="${export.noindex ? ' ok' : ' warning'}">
+            <strong>앱 페이지 SEO</strong>
+            <span th:text="${export.noindex ? 'noindex 적용' : '검색 노출 가능'}">noindex</span>
+        </div>
+        <div class="check-item" th:classappend="${export.hasTags ? ' ok' : ' warning'}">
+            <strong>태그</strong>
+            <span th:text="${export.hasTags ? '준비됨' : '누락'}">준비됨</span>
+        </div>
+    </section>
+
+    <section class="admin-form export-form">
+        <div class="copy-row">
+            <label>제목<input id="exportTitle" readonly th:value="${export.title}"></label>
+            <button type="button" data-copy-target="exportTitle">제목 복사</button>
+        </div>
+        <div class="copy-row">
+            <label>태그<input id="exportTags" readonly th:value="${export.tags}"></label>
+            <button type="button" data-copy-target="exportTags">태그 복사</button>
+        </div>
+        <div class="copy-row">
+            <label>구매 링크<input id="exportBuyLink" readonly th:value="${export.buyLink}"></label>
+            <button type="button" data-copy-target="exportBuyLink">링크 복사</button>
+        </div>
+        <div class="copy-row textarea-row">
+            <label>본문 HTML<textarea id="exportHtml" readonly rows="24" th:text="${export.html}"></textarea></label>
+            <button type="button" data-copy-target="exportHtml">HTML 복사</button>
+        </div>
+        <button type="button" id="copyAllButton">전체 복사</button>
+        <p id="copyStatus" class="copy-status" aria-live="polite"></p>
+    </section>
+
+    <section class="admin-form">
+        <form method="post" th:action="@{/admin/ui/reviews/{id}/tistory-url(id=${export.articleId})}">
+            <label>발행된 티스토리 URL
+                <input name="tistoryUrl" th:value="${export.tistoryUrl}" placeholder="https://zwonny-1.tistory.com/entry/...">
+            </label>
+            <button type="submit">티스토리 URL 저장</button>
+        </form>
+    </section>
+</main>
+<script>
+    async function copyText(text, label) {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch (error) {
+            const fallback = document.createElement('textarea');
+            fallback.value = text;
+            document.body.appendChild(fallback);
+            fallback.select();
+            document.execCommand('copy');
+            document.body.removeChild(fallback);
+        }
+        document.getElementById('copyStatus').textContent = label + ' 완료';
+    }
+
+    document.querySelectorAll('[data-copy-target]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const target = document.getElementById(button.dataset.copyTarget);
+            if (!target) {
+                return;
+            }
+            await copyText(target.value || target.textContent || '', button.textContent);
+        });
+    });
+
+    document.getElementById('copyAllButton').addEventListener('click', async () => {
+        const title = document.getElementById('exportTitle').value || '';
+        const tags = document.getElementById('exportTags').value || '';
+        const html = document.getElementById('exportHtml').value || '';
+        await copyText('제목:\\n' + title + '\\n\\n태그:\\n' + tags + '\\n\\n본문 HTML:\\n' + html, '전체 복사');
+    });
+</script>
+</body>
+</html>

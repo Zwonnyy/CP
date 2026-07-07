@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CTR 통계</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="page admin-page">
+    <nav class="admin-nav">
+        <a href="/admin/ui">대시보드</a>
+        <a href="/admin/ui/reviews">리뷰</a>
+        <a href="/admin/ui/stats">통계</a>
+        <a href="/admin/ui/ai/review-draft">AI 초안</a>
+    </nav>
+    <section class="admin-header">
+        <h1>CTR 통계</h1>
+    </section>
+    <table class="admin-table">
+        <thead>
+        <tr>
+            <th>리뷰</th>
+            <th>상품</th>
+            <th>조회수</th>
+            <th>클릭수</th>
+            <th>CTR</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="stat : ${stats}">
+            <td>
+                <strong th:text="${stat.title}">제목</strong>
+                <span th:text="${stat.slug}">slug</span>
+            </td>
+            <td th:text="${stat.productName}">상품</td>
+            <td th:text="${stat.viewCount}">0</td>
+            <td th:text="${stat.clickCount}">0</td>
+            <td th:text="${#numbers.formatDecimal(stat.ctr, 1, 2) + '%'}">0%</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
