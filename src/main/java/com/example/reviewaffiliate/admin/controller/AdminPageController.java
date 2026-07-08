@@ -1,6 +1,7 @@
 package com.example.reviewaffiliate.admin.controller;
 
 import com.example.reviewaffiliate.affiliate.domain.AffiliateProvider;
+import com.example.reviewaffiliate.affiliate.dto.AffiliateLinkHealth;
 import com.example.reviewaffiliate.affiliate.dto.AffiliateLinkRequest;
 import com.example.reviewaffiliate.affiliate.service.AffiliateLinkService;
 import com.example.reviewaffiliate.ai.dto.ReviewDraftRequest;
@@ -9,6 +10,8 @@ import com.example.reviewaffiliate.category.dto.CategoryRequest;
 import com.example.reviewaffiliate.category.service.CategoryService;
 import com.example.reviewaffiliate.product.dto.ProductRequest;
 import com.example.reviewaffiliate.product.service.ProductService;
+import com.example.reviewaffiliate.review.domain.ReviewContentType;
+import com.example.reviewaffiliate.review.domain.ReviewOperationStatus;
 import com.example.reviewaffiliate.review.domain.ReviewStatus;
 import com.example.reviewaffiliate.review.dto.ReviewArticleRequest;
 import com.example.reviewaffiliate.review.service.ReviewArticleService;
@@ -164,19 +167,12 @@ public class AdminPageController {
     @GetMapping("/reviews")
     String reviews(Model model) {
         var reviews = reviewArticleService.findAll();
-        Map<Long, Boolean> affiliateReady = reviews.stream()
+        Map<Long, AffiliateLinkHealth> affiliateHealth = reviews.stream()
                 .collect(Collectors.toMap(
                         review -> review.getId(),
-                        review -> {
-                            try {
-                                affiliateLinkService.getActiveByProduct(review.getProduct());
-                                return true;
-                            } catch (RuntimeException exception) {
-                                return false;
-                            }
-                        }));
+                        review -> affiliateLinkService.healthByProduct(review.getProduct())));
         model.addAttribute("reviews", reviews);
-        model.addAttribute("affiliateReady", affiliateReady);
+        model.addAttribute("affiliateHealth", affiliateHealth);
         return "admin/reviews";
     }
 
@@ -185,6 +181,8 @@ public class AdminPageController {
         model.addAttribute("products", productService.findAll());
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("statuses", ReviewStatus.values());
+        model.addAttribute("contentTypes", ReviewContentType.values());
+        model.addAttribute("operationStatuses", ReviewOperationStatus.values());
         model.addAttribute("request", emptyReviewRequest());
         return "admin/review-form";
     }
@@ -215,8 +213,13 @@ public class AdminPageController {
                 article.getTargetKeyword(),
                 article.getTistoryUrl(),
                 article.getTistoryTags(),
+                article.getHeroImageUrl(),
+                article.getContentType(),
+                article.getOperationStatus(),
                 article.isNoindex(),
                 article.getStatus()));
+        model.addAttribute("contentTypes", ReviewContentType.values());
+        model.addAttribute("operationStatuses", ReviewOperationStatus.values());
         return "admin/review-form";
     }
 
@@ -264,7 +267,8 @@ public class AdminPageController {
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("aiEnabled", reviewDraftAiService.enabled());
         model.addAttribute("aiProvider", reviewDraftAiService.provider());
-        model.addAttribute("request", new ReviewDraftRequest(null, null, "", "", "", "Practical and concise"));
+        model.addAttribute("contentTypes", ReviewContentType.values());
+        model.addAttribute("request", new ReviewDraftRequest(null, null, "", ReviewContentType.RECOMMENDATION, "", "", "Practical and concise"));
         return "admin/ai-review-draft";
     }
 
@@ -274,12 +278,15 @@ public class AdminPageController {
         model.addAttribute("categories", categoryService.findAll());
         model.addAttribute("aiEnabled", reviewDraftAiService.enabled());
         model.addAttribute("aiProvider", reviewDraftAiService.provider());
+        model.addAttribute("contentTypes", ReviewContentType.values());
 
         try {
             var draft = reviewDraftAiService.generate(request);
             model.addAttribute("products", productService.findAll());
             model.addAttribute("categories", categoryService.findAll());
             model.addAttribute("statuses", ReviewStatus.values());
+            model.addAttribute("contentTypes", ReviewContentType.values());
+            model.addAttribute("operationStatuses", ReviewOperationStatus.values());
             model.addAttribute("request", new ReviewArticleRequest(
                     request.productId(),
                     request.categoryId(),
@@ -292,6 +299,9 @@ public class AdminPageController {
                     draft.targetKeyword(),
                     "",
                     draft.tistoryTags(),
+                    "",
+                    request.contentType() == null ? ReviewContentType.RECOMMENDATION : request.contentType(),
+                    ReviewOperationStatus.REVIEWING,
                     true,
                     ReviewStatus.DRAFT));
             model.addAttribute("message", "AI 초안을 생성했습니다. 내용을 검수한 뒤 저장하세요.");
@@ -304,6 +314,22 @@ public class AdminPageController {
     }
 
     private ReviewArticleRequest emptyReviewRequest() {
-        return new ReviewArticleRequest(null, null, "", "", "", "", "", "", "", "", "", true, ReviewStatus.DRAFT);
+        return new ReviewArticleRequest(
+                null,
+                null,
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ReviewContentType.RECOMMENDATION,
+                ReviewOperationStatus.DRAFTING,
+                true,
+                ReviewStatus.DRAFT);
     }
 }

@@ -7,6 +7,8 @@ public record ArticleStatView(
         String title,
         String slug,
         String productName,
+        String tistoryUrl,
+        String operationStatus,
         long viewCount,
         long clickCount,
         double ctr
@@ -19,6 +21,8 @@ public record ArticleStatView(
                 stat.getReviewArticle().getTitle(),
                 stat.getReviewArticle().getSlug(),
                 stat.getReviewArticle().getProduct().getName(),
+                stat.getReviewArticle().getTistoryUrl(),
+                stat.getReviewArticle().getOperationStatus().label(),
                 views,
                 clicks,
                 views == 0 ? 0 : (double) clicks / views * 100);

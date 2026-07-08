@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CTR 통계</title>
+    <title>성과 통계</title>
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
@@ -15,16 +15,18 @@
         <a href="/admin/ui/ai/review-draft">AI 초안</a>
     </nav>
     <section class="admin-header">
-        <h1>CTR 통계</h1>
+        <h1>성과 통계</h1>
     </section>
     <table class="admin-table">
         <thead>
         <tr>
             <th>리뷰</th>
             <th>상품</th>
+            <th>운영 상태</th>
             <th>조회수</th>
             <th>클릭수</th>
             <th>CTR</th>
+            <th>티스토리</th>
         </tr>
         </thead>
         <tbody>
@@ -34,9 +36,14 @@
                 <span th:text="${stat.slug}">slug</span>
             </td>
             <td th:text="${stat.productName}">상품</td>
+            <td><span class="ready-badge ok" th:text="${stat.operationStatus}">초안 작성</span></td>
             <td th:text="${stat.viewCount}">0</td>
             <td th:text="${stat.clickCount}">0</td>
             <td th:text="${#numbers.formatDecimal(stat.ctr, 1, 2) + '%'}">0%</td>
+            <td>
+                <a th:if="${stat.tistoryUrl != null and !stat.tistoryUrl.isBlank()}" th:href="${stat.tistoryUrl}" target="_blank">열기</a>
+                <span th:if="${stat.tistoryUrl == null or stat.tistoryUrl.isBlank()}">미등록</span>
+            </td>
         </tr>
         </tbody>
     </table>

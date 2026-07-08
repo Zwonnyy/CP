@@ -11,7 +11,8 @@
     <meta property="og:title" th:content="${article.metaTitle}">
     <meta property="og:description" th:content="${article.metaDescription}">
     <meta property="og:url" th:content="${canonicalUrl}">
-    <meta th:if="${product.imageUrl != null and !product.imageUrl.isBlank()}" property="og:image" th:content="${product.imageUrl}">
+    <meta th:if="${article.heroImageUrl != null and !article.heroImageUrl.isBlank()}" property="og:image" th:content="${article.heroImageUrl}">
+    <meta th:if="${(article.heroImageUrl == null or article.heroImageUrl.isBlank()) and product.imageUrl != null and !product.imageUrl.isBlank()}" property="og:image" th:content="${product.imageUrl}">
     <link rel="stylesheet" href="/css/app.css">
     <script type="application/ld+json" th:inline="javascript">
         {
@@ -27,12 +28,20 @@
           },
           "publisher": {
             "@type": "Organization",
-            "name": "Review Affiliate"
+            "name": "살림픽"
           }
         }
     </script>
 </head>
 <body>
+<header class="site-header">
+    <a class="brand" href="/">살림픽</a>
+    <nav>
+        <a href="/">홈</a>
+        <a th:href="@{/categories/{slug}(slug=${category.slug})}" th:text="${category.name}">카테고리</a>
+    </nav>
+</header>
+
 <main class="page article-page">
     <nav class="breadcrumb">
         <a href="/">홈</a>
@@ -47,16 +56,24 @@
             <p class="summary" th:text="${article.summary}">요약</p>
         </header>
 
+        <section class="affiliate-notice">
+            이 글은 쿠팡 파트너스 활동의 일환으로, 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다.
+        </section>
+
         <section class="product-panel">
-            <img th:if="${product.imageUrl != null and !product.imageUrl.isBlank()}" th:src="${product.imageUrl}" th:alt="${product.name}">
+            <img th:if="${article.heroImageUrl != null and !article.heroImageUrl.isBlank()}" th:src="${article.heroImageUrl}" th:alt="${article.title}">
+            <img th:if="${(article.heroImageUrl == null or article.heroImageUrl.isBlank()) and product.imageUrl != null and !product.imageUrl.isBlank()}" th:src="${product.imageUrl}" th:alt="${product.name}">
             <div>
+                <span class="review-category" th:text="${article.contentType.label()}">추천형</span>
                 <h2 th:text="${product.name}">상품명</h2>
                 <p th:if="${product.brand != null and !product.brand.isBlank()}" th:text="${product.brand}">브랜드</p>
                 <p th:if="${product.price != null}" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT') + '원'}">가격</p>
                 <a class="buy-button"
                    th:if="${affiliateLink != null}"
                    th:href="@{/out/{id}(id=${affiliateLink.id}, articleId=${article.id})}"
-                   rel="nofollow sponsored">쿠팡에서 확인하기</a>
+                   target="_blank"
+                   rel="nofollow sponsored">쿠팡에서 가격 확인하기</a>
+                <p class="product-note">가격과 배송 조건은 쿠팡 상세 페이지에서 최종 확인하세요.</p>
             </div>
         </section>
 
@@ -64,7 +81,16 @@
             리뷰 본문
         </section>
 
-        <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+        <section class="bottom-cta" th:if="${affiliateLink != null}">
+            <strong th:text="${product.name}">상품명</strong>
+            <span>구매 전 옵션, 가격, 배송 일정을 다시 확인하세요.</span>
+            <a class="buy-button"
+               th:href="@{/out/{id}(id=${affiliateLink.id}, articleId=${article.id})}"
+               target="_blank"
+               rel="nofollow sponsored">쿠팡 상품 페이지로 이동</a>
+        </section>
+
+        <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </article>
 </main>
 </body>

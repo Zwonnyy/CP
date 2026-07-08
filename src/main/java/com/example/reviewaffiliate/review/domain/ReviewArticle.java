@@ -62,6 +62,17 @@ public class ReviewArticle extends BaseTimeEntity {
     @Column(length = 500)
     private String tistoryTags;
 
+    @Column(length = 1000)
+    private String heroImageUrl;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 40)
+    private ReviewContentType contentType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 40)
+    private ReviewOperationStatus operationStatus;
+
     @Column(name = "noindex_enabled")
     private Boolean noindex;
 
@@ -86,6 +97,9 @@ public class ReviewArticle extends BaseTimeEntity {
             String targetKeyword,
             String tistoryUrl,
             String tistoryTags,
+            String heroImageUrl,
+            ReviewContentType contentType,
+            ReviewOperationStatus operationStatus,
             boolean noindex,
             ReviewStatus status
     ) {
@@ -100,6 +114,9 @@ public class ReviewArticle extends BaseTimeEntity {
         this.targetKeyword = targetKeyword;
         this.tistoryUrl = tistoryUrl;
         this.tistoryTags = tistoryTags;
+        this.heroImageUrl = heroImageUrl;
+        this.contentType = contentType == null ? ReviewContentType.RECOMMENDATION : contentType;
+        this.operationStatus = operationStatus == null ? ReviewOperationStatus.DRAFTING : operationStatus;
         this.noindex = noindex;
         this.status = status;
         if (status == ReviewStatus.PUBLISHED) {
@@ -119,6 +136,9 @@ public class ReviewArticle extends BaseTimeEntity {
             String targetKeyword,
             String tistoryUrl,
             String tistoryTags,
+            String heroImageUrl,
+            ReviewContentType contentType,
+            ReviewOperationStatus operationStatus,
             boolean noindex,
             ReviewStatus status
     ) {
@@ -133,6 +153,9 @@ public class ReviewArticle extends BaseTimeEntity {
         this.targetKeyword = targetKeyword;
         this.tistoryUrl = tistoryUrl;
         this.tistoryTags = tistoryTags;
+        this.heroImageUrl = heroImageUrl;
+        this.contentType = contentType == null ? this.contentType : contentType;
+        this.operationStatus = operationStatus == null ? this.operationStatus : operationStatus;
         this.noindex = noindex;
         setStatus(status);
     }
@@ -147,6 +170,9 @@ public class ReviewArticle extends BaseTimeEntity {
 
     public void updateTistoryUrl(String tistoryUrl) {
         this.tistoryUrl = tistoryUrl;
+        if (tistoryUrl != null && !tistoryUrl.isBlank()) {
+            this.operationStatus = ReviewOperationStatus.EXPORTED;
+        }
     }
 
     private void setStatus(ReviewStatus status) {
@@ -202,6 +228,18 @@ public class ReviewArticle extends BaseTimeEntity {
 
     public String getTistoryTags() {
         return tistoryTags;
+    }
+
+    public String getHeroImageUrl() {
+        return heroImageUrl;
+    }
+
+    public ReviewContentType getContentType() {
+        return contentType == null ? ReviewContentType.RECOMMENDATION : contentType;
+    }
+
+    public ReviewOperationStatus getOperationStatus() {
+        return operationStatus == null ? ReviewOperationStatus.DRAFTING : operationStatus;
     }
 
     public boolean isNoindex() {

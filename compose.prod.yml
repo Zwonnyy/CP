@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    container_name: review-affiliate-app
+    depends_on:
+      - postgres
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/review_affiliate
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?ADMIN_USERNAME is required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      SITE_URL: ${SITE_URL:?SITE_URL is required}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      TISTORY_BLOG_URL: ${TISTORY_BLOG_URL:-https://example.tistory.com}
+      TISTORY_WRITE_URL: ${TISTORY_WRITE_URL:-https://example.tistory.com/manage/newpost/}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: review-affiliate-postgres-prod
+    environment:
+      POSTGRES_DB: review_affiliate
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - postgres-prod-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres-prod-data:

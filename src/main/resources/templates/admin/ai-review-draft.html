@@ -19,8 +19,8 @@
 
     <section class="admin-header">
         <h1>AI 리뷰 초안 생성</h1>
-        <p class="flash warning" th:if="${aiEnabled == false and aiProvider == 'gemini'}">현재 실행 중인 앱에 GEMINI_API_KEY가 설정되어 있지 않습니다.</p>
-        <p class="flash warning" th:if="${aiEnabled == false and aiProvider == 'openai'}">현재 실행 중인 앱에 OPENAI_API_KEY가 설정되어 있지 않습니다.</p>
+        <p class="flash warning" th:if="${aiEnabled == false and aiProvider == 'gemini'}">현재 실행 환경에 GEMINI_API_KEY가 설정되어 있지 않습니다.</p>
+        <p class="flash warning" th:if="${aiEnabled == false and aiProvider == 'openai'}">현재 실행 환경에 OPENAI_API_KEY가 설정되어 있지 않습니다.</p>
         <p class="flash error" th:if="${error}" th:text="${error}">오류</p>
     </section>
 
@@ -39,6 +39,11 @@
                 </select>
             </label>
         </div>
+        <label>글 유형
+            <select name="contentType">
+                <option th:each="type : ${contentTypes}" th:value="${type}" th:selected="${request.contentType == type}" th:text="${type.label()}">추천형</option>
+            </select>
+        </label>
         <label>타깃 키워드
             <input name="targetKeyword" required maxlength="150" th:value="${request.targetKeyword}" placeholder="무선 이어폰 추천">
         </label>

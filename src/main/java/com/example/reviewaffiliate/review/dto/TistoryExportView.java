@@ -1,5 +1,7 @@
 package com.example.reviewaffiliate.review.dto;
 
+import java.util.List;
+
 public record TistoryExportView(
         Long articleId,
         String title,
@@ -11,6 +13,11 @@ public record TistoryExportView(
         boolean hasAffiliateLink,
         boolean hasDisclosure,
         boolean hasTags,
-        boolean noindex
+        boolean hasHeroImage,
+        boolean titleLengthOk,
+        boolean metaDescriptionLengthOk,
+        boolean noindex,
+        boolean readyToPublish,
+        List<String> warnings
 ) {
 }

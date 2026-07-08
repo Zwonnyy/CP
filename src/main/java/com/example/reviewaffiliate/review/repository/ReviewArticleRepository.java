@@ -16,11 +16,13 @@ public interface ReviewArticleRepository extends JpaRepository<ReviewArticle, Lo
     @EntityGraph(attributePaths = {"product", "category"})
     Optional<ReviewArticle> findWithProductAndCategoryById(Long id);
 
+    @EntityGraph(attributePaths = {"product", "category"})
     List<ReviewArticle> findTop20ByStatusOrderByPublishedAtDesc(ReviewStatus status);
 
     @EntityGraph(attributePaths = {"product", "category"})
     List<ReviewArticle> findByCategorySlugAndStatusOrderByPublishedAtDesc(String categorySlug, ReviewStatus status);
 
+    @EntityGraph(attributePaths = {"product", "category"})
     List<ReviewArticle> findByStatusOrderByPublishedAtDesc(ReviewStatus status);
 
     @Override

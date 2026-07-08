@@ -13,6 +13,14 @@
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+<header class="site-header">
+    <a class="brand" href="/">살림픽</a>
+    <nav>
+        <a href="/">홈</a>
+        <a href="/admin/ui">관리자</a>
+    </nav>
+</header>
+
 <main class="page">
     <nav class="breadcrumb">
         <a href="/">홈</a>
@@ -20,18 +28,23 @@
         <span th:text="${category.name}">카테고리</span>
     </nav>
 
-    <section class="section">
+    <section class="category-hero">
+        <p class="eyebrow">Category</p>
         <h1 th:text="${category.name}">카테고리</h1>
-        <p th:text="${category.description}">카테고리 설명</p>
+        <p th:text="${category.description ?: '이 카테고리의 상품 리뷰를 모았습니다.'}">카테고리 설명</p>
     </section>
 
-    <section class="section">
-        <article class="article-row" th:each="article : ${articles}">
-            <a th:href="@{/reviews/{slug}(slug=${article.slug})}">
-                <h2 th:text="${article.title}">리뷰 제목</h2>
-                <p th:text="${article.summary}">요약</p>
-            </a>
-        </article>
+    <section class="public-section">
+        <div class="review-grid" th:if="${!#lists.isEmpty(articles)}">
+            <article class="review-card" th:each="article : ${articles}">
+                <a th:href="@{/reviews/{slug}(slug=${article.slug})}">
+                    <span class="review-category" th:text="${article.targetKeyword}">키워드</span>
+                    <h2 th:text="${article.title}">리뷰 제목</h2>
+                    <p th:text="${article.summary}">요약</p>
+                    <strong>리뷰 읽기</strong>
+                </a>
+            </article>
+        </div>
         <p class="empty-text" th:if="${#lists.isEmpty(articles)}">이 카테고리에 발행된 리뷰가 없습니다.</p>
     </section>
 </main>

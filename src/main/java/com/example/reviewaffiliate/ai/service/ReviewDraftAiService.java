@@ -257,6 +257,7 @@ public class ReviewDraftAiService {
                 Price: %s
                 Coupang product ID: %s
                 Target keyword: %s
+                Content type: %s
                 Search intent: %s
                 Audience: %s
                 Tone: %s
@@ -270,6 +271,7 @@ public class ReviewDraftAiService {
                 - slug must use only lowercase English letters, numbers, and hyphens.
                 - tistoryTags must be a comma-separated string for Tistory tags.
                 - content must include sections for summary, pros, cons, who should buy it, and what to check before buying.
+                - Adapt the structure to the content type: recommendation, comparison, hands-on review, checklist, or promotion.
                 """.formatted(
                 product.getName(),
                 fallback(product.getBrand(), "-"),
@@ -277,6 +279,7 @@ public class ReviewDraftAiService {
                 product.getPrice() == null ? "-" : product.getPrice().toPlainString(),
                 fallback(product.getCoupangProductId(), "-"),
                 request.targetKeyword(),
+                request.contentType() == null ? "RECOMMENDATION" : request.contentType().name(),
                 fallback(request.searchIntent(), "Compare before purchase and review pros and cons"),
                 fallback(request.audience(), "Buyers looking for practical product information"),
                 fallback(request.tone(), "Practical and concise"));

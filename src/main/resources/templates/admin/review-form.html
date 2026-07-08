@@ -35,6 +35,18 @@
                 </select>
             </label>
         </div>
+        <div class="form-grid">
+            <label>글 유형
+                <select name="contentType">
+                    <option th:each="type : ${contentTypes}" th:value="${type}" th:selected="${request.contentType == type}" th:text="${type.label()}">추천형</option>
+                </select>
+            </label>
+            <label>운영 상태
+                <select name="operationStatus">
+                    <option th:each="status : ${operationStatuses}" th:value="${status}" th:selected="${request.operationStatus == status}" th:text="${status.label()}">초안 작성</option>
+                </select>
+            </label>
+        </div>
         <label>제목<input name="title" required maxlength="250" th:value="${request.title}"></label>
         <label>슬러그<input name="slug" required maxlength="200" th:value="${request.slug}"></label>
         <label>요약<textarea name="summary" required maxlength="500" rows="3" th:text="${request.summary}"></textarea></label>
@@ -45,12 +57,13 @@
         </div>
         <label>메타 설명<textarea name="metaDescription" required maxlength="300" rows="3" th:text="${request.metaDescription}"></textarea></label>
         <div class="form-grid">
-            <label>티스토리 URL<input name="tistoryUrl" maxlength="1000" th:value="${request.tistoryUrl}" placeholder="https://zwonny-1.tistory.com/entry/..."></label>
+            <label>대표 이미지 URL<input name="heroImageUrl" maxlength="1000" th:value="${request.heroImageUrl}" placeholder="https://.../image.jpg"></label>
             <label>티스토리 태그<input name="tistoryTags" maxlength="500" th:value="${request.tistoryTags}" placeholder="태그1, 태그2, 태그3"></label>
         </div>
+        <label>티스토리 URL<input name="tistoryUrl" maxlength="1000" th:value="${request.tistoryUrl}" placeholder="https://blog.tistory.com/entry/..."></label>
         <input type="hidden" name="noindex" value="false">
-        <label class="check-row"><input type="checkbox" name="noindex" value="true" th:checked="${request.noindex == null or request.noindex}"> 앱 공개 페이지에 noindex 적용</label>
-        <label>상태
+        <label class="check-row"><input type="checkbox" name="noindex" value="true" th:checked="${request.noindex == null or request.noindex}"> 자체 사이트 공개 페이지에 noindex 적용</label>
+        <label>게시 상태
             <select name="status">
                 <option th:each="status : ${statuses}"
                         th:value="${status}"

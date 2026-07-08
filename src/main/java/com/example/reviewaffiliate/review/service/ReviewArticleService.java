@@ -54,6 +54,9 @@ public class ReviewArticleService {
                 request.targetKeyword(),
                 request.tistoryUrl(),
                 request.tistoryTags(),
+                request.heroImageUrl(),
+                request.contentTypeOrDefault(),
+                request.operationStatusOrDefault(),
                 request.noindexOrDefault(),
                 request.status() == null ? ReviewStatus.DRAFT : request.status()));
         articleStatRepository.save(new ArticleStat(article));
@@ -77,6 +80,9 @@ public class ReviewArticleService {
                 request.targetKeyword(),
                 request.tistoryUrl(),
                 request.tistoryTags(),
+                request.heroImageUrl(),
+                request.contentTypeOrDefault(),
+                request.operationStatusOrDefault(),
                 request.noindexOrDefault(),
                 request.status() == null ? article.getStatus() : request.status());
         return article;

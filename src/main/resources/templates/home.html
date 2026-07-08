@@ -3,40 +3,77 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>실사용 상품 리뷰 모음</title>
-    <meta name="description" content="구매 전에 확인할 핵심 정보와 추천 대상을 빠르게 정리한 상품 리뷰를 모았습니다.">
+    <title>살림픽 - 구매 전 확인하는 실사용 리뷰</title>
+    <meta name="description" content="쿠팡 구매 전 확인할 핵심 정보, 장단점, 체크포인트를 정리한 실사용 상품 리뷰 모음입니다.">
     <link rel="canonical" th:href="${siteUrl}">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="실사용 상품 리뷰 모음">
-    <meta property="og:description" content="구매 전에 확인할 핵심 정보와 추천 대상을 빠르게 정리한 상품 리뷰를 모았습니다.">
+    <meta property="og:title" content="살림픽 - 구매 전 확인하는 실사용 리뷰">
+    <meta property="og:description" content="가격, 장단점, 추천 대상을 빠르게 확인할 수 있는 상품 리뷰 모음입니다.">
     <meta property="og:url" th:content="${siteUrl}">
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<main class="page">
-    <section class="hero">
-        <p class="eyebrow">Review Affiliate</p>
-        <h1>실사용 상품 리뷰 모음</h1>
-        <p>가격, 장단점, 추천 대상을 기준으로 구매 판단에 필요한 정보만 정리합니다.</p>
+<header class="site-header">
+    <a class="brand" href="/">살림픽</a>
+    <nav>
+        <a href="/#categories">카테고리</a>
+        <a href="/#latest">최신 리뷰</a>
+        <a href="/admin/ui">관리자</a>
+    </nav>
+</header>
+
+<main>
+    <section class="public-hero">
+        <div>
+            <p class="eyebrow">Coupang Buying Guide</p>
+            <h1>사기 전에 확인할 것만 짧고 정확하게.</h1>
+            <p>상품 설명만으로 부족한 가격대, 장단점, 구매 전 체크포인트를 정리합니다.</p>
+            <div class="hero-actions">
+                <a class="primary-link" href="#latest">리뷰 보기</a>
+                <a class="secondary-link" href="#categories">카테고리 탐색</a>
+            </div>
+        </div>
+        <aside class="hero-card">
+            <strong>운영 원칙</strong>
+            <span>과장된 성능 주장보다 실제 구매 판단에 필요한 정보만 정리합니다.</span>
+            <span>쿠팡 파트너스 고지를 명확히 표시합니다.</span>
+        </aside>
     </section>
 
-    <section class="section">
-        <h2>카테고리</h2>
-        <div class="tag-list" th:if="${!#lists.isEmpty(categories)}">
-            <a th:each="category : ${categories}" th:href="@{/categories/{slug}(slug=${category.slug})}" th:text="${category.name}">카테고리</a>
+    <section id="categories" class="public-section">
+        <div class="section-heading">
+            <p class="eyebrow">Categories</p>
+            <h2>카테고리</h2>
+        </div>
+        <div class="category-grid" th:if="${!#lists.isEmpty(categories)}">
+            <a th:each="category : ${categories}" th:href="@{/categories/{slug}(slug=${category.slug})}">
+                <strong th:text="${category.name}">카테고리</strong>
+                <span th:text="${category.description ?: '관련 리뷰 모아보기'}">관련 리뷰 모아보기</span>
+            </a>
         </div>
         <p class="empty-text" th:if="${#lists.isEmpty(categories)}">등록된 카테고리가 없습니다.</p>
     </section>
 
-    <section class="section">
-        <h2>최신 리뷰</h2>
-        <article class="article-row" th:each="article : ${articles}">
-            <a th:href="@{/reviews/{slug}(slug=${article.slug})}">
-                <h3 th:text="${article.title}">리뷰 제목</h3>
-                <p th:text="${article.summary}">요약</p>
-            </a>
-        </article>
+    <section id="latest" class="public-section">
+        <div class="section-heading">
+            <p class="eyebrow">Latest Reviews</p>
+            <h2>최신 리뷰</h2>
+        </div>
+        <div class="review-grid" th:if="${!#lists.isEmpty(articles)}">
+            <article class="review-card" th:each="article : ${articles}">
+                <a th:href="@{/reviews/{slug}(slug=${article.slug})}">
+                    <span class="review-category" th:text="${article.category.name}">카테고리</span>
+                    <h3 th:text="${article.title}">리뷰 제목</h3>
+                    <p th:text="${article.summary}">요약</p>
+                    <strong>자세히 보기</strong>
+                </a>
+            </article>
+        </div>
         <p class="empty-text" th:if="${#lists.isEmpty(articles)}">발행된 리뷰가 없습니다.</p>
+    </section>
+
+    <section class="public-disclosure">
+        이 사이트는 쿠팡 파트너스 활동의 일환으로, 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다.
     </section>
 </main>
 </body>
