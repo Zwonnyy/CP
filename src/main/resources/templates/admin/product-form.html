@@ -20,6 +20,7 @@
         <h1 th:text="${product == null ? '상품 등록' : '상품 수정'}">상품 등록</h1>
     </section>
     <form class="admin-form" method="post" th:action="${product == null ? '/admin/ui/products' : '/admin/ui/products/' + product.id}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <label>카테고리
             <select name="categoryId" required>
                 <option value="">선택</option>

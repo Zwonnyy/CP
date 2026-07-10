@@ -20,7 +20,8 @@
         <h1>카테고리 관리</h1>
         <p th:if="${message}" class="flash" th:text="${message}">저장했습니다.</p>
     </section>
-    <form class="admin-form" method="post" action="/admin/ui/categories">
+    <form class="admin-form" method="post" th:action="@{/admin/ui/categories}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div class="form-grid">
             <label>이름<input name="name" required maxlength="100" placeholder="무선 이어폰"></label>
             <label>슬러그<input name="slug" required maxlength="150" placeholder="wireless-earphones"></label>

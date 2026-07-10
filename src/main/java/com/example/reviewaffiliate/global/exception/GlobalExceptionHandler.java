@@ -22,4 +22,11 @@ public class GlobalExceptionHandler {
         problemDetail.setDetail(exception.getBindingResult().getAllErrors().getFirst().getDefaultMessage());
         return problemDetail;
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    ProblemDetail handleIllegalArgument(IllegalArgumentException exception) {
+        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problemDetail.setDetail(exception.getMessage());
+        return problemDetail;
+    }
 }

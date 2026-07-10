@@ -25,17 +25,20 @@ public class ReviewArticleService {
     private final ArticleStatRepository articleStatRepository;
     private final ProductService productService;
     private final CategoryService categoryService;
+    private final ReviewContentSanitizer reviewContentSanitizer;
 
     public ReviewArticleService(
             ReviewArticleRepository reviewArticleRepository,
             ArticleStatRepository articleStatRepository,
             ProductService productService,
-            CategoryService categoryService
+            CategoryService categoryService,
+            ReviewContentSanitizer reviewContentSanitizer
     ) {
         this.reviewArticleRepository = reviewArticleRepository;
         this.articleStatRepository = articleStatRepository;
         this.productService = productService;
         this.categoryService = categoryService;
+        this.reviewContentSanitizer = reviewContentSanitizer;
     }
 
     @Transactional
@@ -48,7 +51,7 @@ public class ReviewArticleService {
                 request.title(),
                 request.slug(),
                 request.summary(),
-                request.content(),
+                reviewContentSanitizer.sanitize(request.content()),
                 request.metaTitle(),
                 request.metaDescription(),
                 request.targetKeyword(),
@@ -74,7 +77,7 @@ public class ReviewArticleService {
                 request.title(),
                 request.slug(),
                 request.summary(),
-                request.content(),
+                reviewContentSanitizer.sanitize(request.content()),
                 request.metaTitle(),
                 request.metaDescription(),
                 request.targetKeyword(),

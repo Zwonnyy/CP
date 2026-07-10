@@ -21,6 +21,7 @@
         <p th:if="${message}" class="flash" th:text="${message}">저장했습니다.</p>
     </section>
     <form class="admin-form" method="post" th:action="${article == null ? '/admin/ui/reviews' : '/admin/ui/reviews/' + article.id}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div class="form-grid">
             <label>상품
                 <select name="productId" required>

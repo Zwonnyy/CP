@@ -18,15 +18,18 @@ public class TistoryExportService {
     private final ReviewArticleService reviewArticleService;
     private final AffiliateLinkService affiliateLinkService;
     private final AppProperties appProperties;
+    private final ReviewContentSanitizer reviewContentSanitizer;
 
     public TistoryExportService(
             ReviewArticleService reviewArticleService,
             AffiliateLinkService affiliateLinkService,
-            AppProperties appProperties
+            AppProperties appProperties,
+            ReviewContentSanitizer reviewContentSanitizer
     ) {
         this.reviewArticleService = reviewArticleService;
         this.affiliateLinkService = affiliateLinkService;
         this.appProperties = appProperties;
+        this.reviewContentSanitizer = reviewContentSanitizer;
     }
 
     public TistoryExportView export(Long articleId) {
@@ -50,7 +53,7 @@ public class TistoryExportService {
         html.append("</ul>\n");
         html.append("</div>\n\n");
         html.append("<p>").append(escapeHtml(article.getSummary())).append("</p>\n\n");
-        html.append(article.getContent()).append("\n\n");
+        html.append(reviewContentSanitizer.sanitize(article.getContent())).append("\n\n");
         html.append("<p style=\"text-align:center;margin:28px 0;\">");
         html.append("<a href=\"").append(escapeHtml(linkResult.buyLink())).append("\" target=\"_blank\" rel=\"nofollow sponsored\" ");
         html.append("style=\"display:inline-block;padding:14px 22px;border-radius:8px;background:#dc2626;color:#fff;text-decoration:none;font-weight:700;\">");

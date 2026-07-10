@@ -14,10 +14,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
 public class AffiliateLinkService {
+
+    private static final Set<String> COUPANG_ALLOWED_HOSTS = Set.of(
+            "coupang.com",
+            "www.coupang.com",
+            "link.coupang.com"
+    );
 
     private final AffiliateLinkRepository affiliateLinkRepository;
     private final ProductService productService;
@@ -30,6 +37,7 @@ public class AffiliateLinkService {
     @Transactional
     public AffiliateLink create(Long productId, AffiliateLinkRequest request) {
         Product product = productService.getById(productId);
+        validate(request);
         return affiliateLinkRepository.save(new AffiliateLink(
                 product,
                 request.provider(),
@@ -41,6 +49,7 @@ public class AffiliateLinkService {
     @Transactional
     public AffiliateLink update(Long id, AffiliateLinkRequest request) {
         AffiliateLink affiliateLink = getById(id);
+        validate(request);
         affiliateLink.update(request.provider(), request.originalUrl(), request.trackingUrl(), request.active() == null || request.active());
         return affiliateLink;
     }
@@ -67,7 +76,7 @@ public class AffiliateLinkService {
                 return AffiliateLinkHealth.warning("링크 URL 형식 오류");
             }
             String host = trackingUri.getHost() == null ? "" : trackingUri.getHost().toLowerCase();
-            if (link.getProvider() == AffiliateProvider.COUPANG && !host.contains("coupang.com")) {
+            if (link.getProvider() == AffiliateProvider.COUPANG && !isAllowedCoupangHost(host)) {
                 return AffiliateLinkHealth.warning("쿠팡 도메인 확인 필요");
             }
             return AffiliateLinkHealth.ok("쿠팡 링크 정상");
@@ -76,5 +85,29 @@ public class AffiliateLinkService {
         } catch (URISyntaxException | IllegalArgumentException exception) {
             return AffiliateLinkHealth.warning("링크 URL 형식 오류");
         }
+    }
+
+    private void validate(AffiliateLinkRequest request) {
+        validateUrl("원본 URL", request.originalUrl(), request.provider());
+        validateUrl("추적 URL", request.trackingUrl(), request.provider());
+    }
+
+    private void validateUrl(String label, String value, AffiliateProvider provider) {
+        try {
+            URI uri = new URI(value);
+            if (!"https".equalsIgnoreCase(uri.getScheme())) {
+                throw new IllegalArgumentException(label + "은 HTTPS URL이어야 합니다.");
+            }
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+            if (provider == AffiliateProvider.COUPANG && !isAllowedCoupangHost(host)) {
+                throw new IllegalArgumentException(label + "은 허용된 쿠팡 도메인이어야 합니다.");
+            }
+        } catch (URISyntaxException exception) {
+            throw new IllegalArgumentException(label + " 형식이 올바르지 않습니다.", exception);
+        }
+    }
+
+    private boolean isAllowedCoupangHost(String host) {
+        return COUPANG_ALLOWED_HOSTS.contains(host);
     }
 }

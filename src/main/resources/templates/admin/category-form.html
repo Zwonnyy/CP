@@ -20,6 +20,7 @@
         <h1>카테고리 수정</h1>
     </section>
     <form class="admin-form" method="post" th:action="@{/admin/ui/categories/{id}(id=${category.id})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div class="form-grid">
             <label>이름<input name="name" required maxlength="100" th:value="${request.name}"></label>
             <label>슬러그<input name="slug" required maxlength="150" th:value="${request.slug}"></label>

@@ -7,6 +7,7 @@ import com.example.reviewaffiliate.category.service.CategoryService;
 import com.example.reviewaffiliate.global.config.AppProperties;
 import com.example.reviewaffiliate.global.exception.NotFoundException;
 import com.example.reviewaffiliate.review.domain.ReviewArticle;
+import com.example.reviewaffiliate.review.service.ReviewContentSanitizer;
 import com.example.reviewaffiliate.review.service.ReviewArticleService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,17 +23,20 @@ public class ReviewPageController {
     private final CategoryService categoryService;
     private final AffiliateLinkService affiliateLinkService;
     private final AppProperties appProperties;
+    private final ReviewContentSanitizer reviewContentSanitizer;
 
     public ReviewPageController(
             ReviewArticleService reviewArticleService,
             CategoryService categoryService,
             AffiliateLinkService affiliateLinkService,
-            AppProperties appProperties
+            AppProperties appProperties,
+            ReviewContentSanitizer reviewContentSanitizer
     ) {
         this.reviewArticleService = reviewArticleService;
         this.categoryService = categoryService;
         this.affiliateLinkService = affiliateLinkService;
         this.appProperties = appProperties;
+        this.reviewContentSanitizer = reviewContentSanitizer;
     }
 
     @GetMapping("/")
@@ -49,6 +53,7 @@ public class ReviewPageController {
         Optional<AffiliateLink> affiliateLink = findActiveAffiliateLink(article);
         model.addAttribute("siteUrl", appProperties.siteUrl());
         model.addAttribute("article", article);
+        model.addAttribute("sanitizedContent", reviewContentSanitizer.sanitize(article.getContent()));
         model.addAttribute("product", article.getProduct());
         model.addAttribute("category", article.getCategory());
         model.addAttribute("affiliateLink", affiliateLink.orElse(null));

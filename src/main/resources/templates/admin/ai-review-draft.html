@@ -24,7 +24,8 @@
         <p class="flash error" th:if="${error}" th:text="${error}">오류</p>
     </section>
 
-    <form class="admin-form" method="post" action="/admin/ui/ai/review-draft">
+    <form class="admin-form" method="post" th:action="@{/admin/ui/ai/review-draft}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div class="form-grid">
             <label>상품
                 <select name="productId" required>

@@ -64,9 +64,11 @@
                 <a th:href="@{/admin/ui/reviews/{id}/tistory-export(id=${review.id})}">티스토리 HTML</a>
                 <a th:if="${review.status.name() == 'PUBLISHED'}" th:href="@{/reviews/{slug}(slug=${review.slug})}" target="_blank">미리보기</a>
                 <form th:if="${review.status.name() != 'PUBLISHED'}" method="post" th:action="@{/admin/ui/reviews/{id}/publish(id=${review.id})}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <button type="submit">발행</button>
                 </form>
                 <form th:if="${review.status.name() == 'PUBLISHED'}" method="post" th:action="@{/admin/ui/reviews/{id}/hide(id=${review.id})}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <button type="submit">숨김</button>
                 </form>
             </td>

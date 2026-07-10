@@ -86,6 +86,7 @@
 
     <section class="admin-form">
         <form method="post" th:action="@{/admin/ui/reviews/{id}/tistory-url(id=${export.articleId})}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <label>발행한 티스토리 URL
                 <input name="tistoryUrl" th:value="${export.tistoryUrl}" placeholder="https://blog.tistory.com/entry/...">
             </label>
